@@ -1,0 +1,21 @@
+#!/bin/sh
+# One command for local development: env, key, migrate, seed, serve.
+set -eu
+cd "$(dirname "$0")"
+if ! command -v go >/dev/null 2>&1; then
+  echo "Go 1.27 or newer is required. https://go.dev/dl/" >&2
+  exit 1
+fi
+if [ ! -f .env ]; then
+  cp .env.example .env
+  echo "Created .env from .env.example"
+fi
+if ! grep -q '^APP_KEY=base64:' .env; then
+  go run . key:generate
+fi
+mkdir -p storage/database storage/app/public storage/app/private storage/logs
+go run . migrate --force
+go run . db:seed
+echo "Shop is starting at http://127.0.0.1:8000"
+echo "Admin password is the ADMIN_PASSWORD value in .env (example default: changeme)"
+exec go run .

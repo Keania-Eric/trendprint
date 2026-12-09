@@ -1,0 +1,47 @@
+{{template "layout" .}}
+
+{{define "content"}}
+<article class="product-page">
+    <a class="back" href="{{route "home"}}">Back to the rail</a>
+    <div class="product-layout">
+        <div class="product-photo">
+            <svg class="wood" viewBox="0 0 220 70" aria-hidden="true"><path d="M110 8a7 7 0 1 1 .1 0V22" fill="none" stroke="#8a5a32" stroke-width="3"/><path d="M110 24 L28 58 Q110 40 192 58 L110 24Z" fill="#a56b3c"/></svg>
+            <img id="product-img" src="{{.Garment.Front}}" alt="{{.Garment.Name}} in {{.Garment.Color}}" data-front="{{.Garment.Front}}" data-back="{{.Garment.Back}}" width="400" height="520">
+            <div class="faces">
+                <button type="button" data-face="front" class="is-on">Front</button>
+                <button type="button" data-face="back">Back</button>
+            </div>
+        </div>
+        <div class="product-copy">
+            <p class="counter">{{.Garment.CategoryLabel}}</p>
+            <h1>{{.Garment.Name}} <em>in {{.Garment.Color}}</em></h1>
+            <p class="price-line">{{.Garment.Price}}</p>
+            <p class="blurb">{{.Garment.Description}}</p>
+            <dl class="meta">
+                <div><dt>Colour</dt><dd>{{.Garment.Color}}</dd></div>
+                <div><dt>Fit</dt><dd>{{.Garment.Fit}}</dd></div>
+                <div><dt>Material</dt><dd>{{.Garment.Material}}</dd></div>
+            </dl>
+            <form method="post" action="{{route "cart.items.store"}}" data-add-form>
+                {{csrfField}}
+                <input type="hidden" name="product_id" value="{{.Garment.ID}}">
+                <input type="hidden" name="mode" value="add">
+                <input type="hidden" name="quantity" value="1">
+                <p class="size-label">Size</p>
+                <div class="text-sizes sizes">
+                    {{range .Garment.Sizes}}
+                    <label class="size-pick {{if not .Available}}is-off{{end}}">
+                        <input type="radio" name="size" value="{{.Label}}" {{if not .Available}}disabled{{end}}>
+                        <span>{{.Label}}</span>
+                    </label>
+                    {{end}}
+                </div>
+                <button class="bag-btn" type="submit"><span data-add-label>Add to bag</span><span>{{.Garment.PriceTag}}</span></button>
+            </form>
+            <p class="ship-note">Free delivery on orders over {{.FreeOver}}</p>
+            {{with session "error"}}<p class="form-error">{{.}}</p>{{end}}
+            {{with session "status"}}<p class="form-note">{{.}}</p>{{end}}
+        </div>
+    </div>
+</article>
+{{end}}

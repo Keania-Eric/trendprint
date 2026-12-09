@@ -1,0 +1,24 @@
+{{with shared "shop"}}
+<footer class="site-foot only-desktop">
+    <div class="foot-cols">
+        <div>
+            <p class="foot-label">Info</p>
+            <a href="{{route "home"}}">Shop</a>
+            <a href="{{route "home"}}#lookbook">Lookbook</a>
+            <a href="{{route "checkout.show"}}">Delivery</a>
+            <a href="mailto:{{.Email}}">Contact</a>
+        </div>
+        <div>
+            <p class="foot-label">Social</p>
+            {{if .Instagram}}<a href="{{.Instagram}}">Instagram</a>{{end}}
+            {{if .Email}}<a href="mailto:{{.Email}}">{{.Email}}</a>{{end}}
+        </div>
+        <div>
+            <p class="foot-label">Studio</p>
+            <p>{{.Address}}</p>
+            <p>{{.Hours}}</p>
+        </div>
+    </div>
+    <p class="foot-word" aria-hidden="true">{{.Name}}</p>
+</footer>
+{{end}}

@@ -1,0 +1,33 @@
+{{template "layout" .}}
+{{define "content"}}
+<main class="admin">
+    {{template "admin.nav" .}}
+    <h1>Orders</h1>
+    {{with session "status"}}<p class="form-note">{{.}}</p>{{end}}
+    <table>
+        <thead><tr><th>Reference</th><th>Customer</th><th>Total</th><th>Status</th></tr></thead>
+        <tbody>
+        {{range $row := .Orders}}
+        <tr>
+            <td>{{$row.Order.Reference}}</td>
+            <td>{{$row.Order.Name}}<br>{{$row.Order.City}}, {{$row.Order.State}}</td>
+            <td>{{$row.Total}}</td>
+            <td>
+                <form method="post" action="{{route "admin.orders.update" "order" $row.Order.ID}}">
+                    {{csrfField}}{{methodField "PATCH"}}
+                    <select name="status">
+                        {{range $status := list "pending" "paid" "fulfilled" "cancelled" "failed"}}
+                        <option value="{{$status}}" {{if eq $status $row.Order.Status}}selected{{end}}>{{$status}}</option>
+                        {{end}}
+                    </select>
+                    <button type="submit">Update</button>
+                </form>
+            </td>
+        </tr>
+        {{else}}
+        <tr><td colspan="4">No orders yet.</td></tr>
+        {{end}}
+        </tbody>
+    </table>
+</main>
+{{end}}

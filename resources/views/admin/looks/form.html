@@ -1,0 +1,26 @@
+{{template "layout" .}}
+{{define "content"}}
+<main class="admin">
+    {{template "admin.nav" .}}
+    <h1>{{if .Editing}}Edit look{{else}}New look{{end}}</h1>
+    {{with errors}}<ul class="form-error">{{range .}}{{range .Messages}}<li>{{.}}</li>{{end}}{{end}}</ul>{{end}}
+    <form class="stack" method="post" enctype="multipart/form-data" action="{{if .Editing}}{{route "admin.looks.update" "look" .Look.ID}}{{else}}{{route "admin.looks.store"}}{{end}}">
+        {{csrfField}}
+        {{if .Editing}}{{methodField "PUT"}}{{end}}
+        <label>Title<input name="title" required value="{{old "title" .Look.Title}}"></label>
+        <label>Linked product
+            <select name="product_id">
+                <option value="0">None</option>
+                {{range .Products}}
+                <option value="{{.ID}}" {{if selected "product_id" .ID $.Look.ProductID}}selected{{end}}>{{.Name}}</option>
+                {{end}}
+            </select>
+        </label>
+        <label>Sort<input name="sort" type="number" min="0" value="{{old "sort" .Look.Sort}}"></label>
+        <label>Editorial photo<input type="file" name="image" accept="image/png,image/jpeg,image/webp"></label>
+        {{if .Look.Image}}<img class="thumb" src="{{.Look.Image}}" alt="">{{end}}
+        <label>Cutout, optional<input type="file" name="cutout" accept="image/png,image/jpeg,image/webp,image/svg+xml"></label>
+        <button class="bag-btn" type="submit"><span>Save</span></button>
+    </form>
+</main>
+{{end}}

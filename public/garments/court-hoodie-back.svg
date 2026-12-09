@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="40 55 330 440" fill="none">
+
+  <defs>
+    <linearGradient id="b" x1="80" y1="40" x2="320" y2="500" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#f6f1e6"/>
+      <stop offset="1" stop-color="#e6dfd2"/>
+    </linearGradient>
+  </defs>
+  <path d="M78 196c-28 10-40 48-34 118l48 18 22-96-36-40z" fill="#e6dfd2"/>
+  <path d="M322 196c28 10 40 48 34 118l-48 18-22-96 36-40z" fill="#e6dfd2"/>
+  <path d="M118 168c2-62 32-98 82-98s80 36 82 98c18 8 36 22 40 40l8 250c2 28-22 48-70 48h-120c-48 0-72-20-70-48l8-250c4-18 22-32 40-40z" fill="url(#b)"/>
+  <path d="M150 150c8-28 92-28 100 0 4 16-6 28-18 28h-64c-12 0-22-12-18-28z" fill="#e6dfd2"/>
+  <rect x="112" y="456" width="176" height="22" rx="2" fill="#f3c2ce"/>
+  <rect x="86" y="300" width="36" height="16" rx="2" fill="#f3c2ce"/>
+  <rect x="278" y="300" width="36" height="16" rx="2" fill="#f3c2ce"/>
+  
+  <path d="M200 250c-8-28-2-48 8-70 10 22 16 42 8 70z" fill="#ff7aa2"/>
+  <path d="M208 240c28-18 48-10 62 6-22 2-40 0-62-6z" fill="#ff7aa2"/>
+  <path d="M208 240c-30-12-48 0-58 16 20 6 40 4 58-16z" fill="#ff7aa2"/>
+  <path d="M206 246c6 30 4 48-2 62" stroke="#e86b90" stroke-width="3" stroke-linecap="round"/>
+
+
+</svg>

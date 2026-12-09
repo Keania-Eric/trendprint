@@ -1,0 +1,12 @@
+{{template "layout" .}}
+{{define "content"}}
+<main class="admin">
+    <h1>Admin</h1>
+    {{with session "error"}}<p class="form-error">{{.}}</p>{{end}}
+    <form method="post" action="{{route "admin.login.store"}}" class="stack">
+        {{csrfField}}
+        <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+        <button class="bag-btn" type="submit"><span>Enter</span></button>
+    </form>
+</main>
+{{end}}

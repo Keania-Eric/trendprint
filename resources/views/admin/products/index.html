@@ -1,0 +1,26 @@
+{{template "layout" .}}
+{{define "content"}}
+<main class="admin">
+    {{template "admin.nav" .}}
+    <header class="admin-title"><h1>Products</h1><a href="{{route "admin.products.create"}}">Add product</a></header>
+    {{with session "status"}}<p class="form-note">{{.}}</p>{{end}}
+    <table>
+        <thead><tr><th>Name</th><th>Category</th><th>Price</th><th></th></tr></thead>
+        <tbody>
+        {{range .Products}}
+        <tr>
+            <td>{{.Name}} <em>in {{.ColorName}}</em></td>
+            <td>{{.Category}}</td>
+            <td>{{naira .PriceKobo}}</td>
+            <td>
+                <a href="{{route "admin.products.edit" "product" .ID}}">Edit</a>
+                <form method="post" action="{{route "admin.products.destroy" "product" .ID}}">{{csrfField}}{{methodField "DELETE"}}<button type="submit">Delete</button></form>
+            </td>
+        </tr>
+        {{else}}
+        <tr><td colspan="4">No products yet.</td></tr>
+        {{end}}
+        </tbody>
+    </table>
+</main>
+{{end}}
