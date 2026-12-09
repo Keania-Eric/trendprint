@@ -14,7 +14,7 @@ You need Go 1.27 or newer. Node is not required.
 
 That copies `.env.example` if you do not have a `.env`, generates `APP_KEY`, migrates, seeds, and serves [http://127.0.0.1:8000](http://127.0.0.1:8000).
 
-The seeded admin password is `changeme`. Change `ADMIN_PASSWORD` before anything public. Sign in at `/admin`.
+Set `ADMIN_PASSWORD` in `.env` before you open `/admin`. The catalog seed does not invent a password. Admin login compares the form with that variable only. When `APP_ENV=production`, an empty value or the example word `changeme` disables admin login, and `docker/start.sh` exits instead of booting.
 
 Seeded discount code: `MILE10` (10% off). Shipping is ₦3,500, and delivery is free from ₦150,000. Both are editable under Admin → Settings, along with the letters copy, the letters image, and the Port Harcourt studio address and hours.
 
@@ -26,10 +26,13 @@ Paystack uses one API host for test and live. Test mode is the key.
 2. Put them in `.env`:
 
 ```ini
-PAYSTACK_PUBLIC_KEY=pk_test_...
-PAYSTACK_SECRET_KEY=sk_test_...
+PAYSTACK_PUBLIC_KEY=pk_test_your_public_key
+PAYSTACK_SECRET_KEY=sk_test_your_secret_key
+ADMIN_PASSWORD=a-long-unique-secret
 APP_URL=http://127.0.0.1:8000
 ```
+
+`.env.example` uses those Paystack placeholders. Replace them with the keys from the dashboard. Do not commit `.env`.
 
 3. Restart `./dev`.
 4. Check out. The test card is `4084 0840 8408 4081`, any future expiry, CVV `408`, PIN `0000`, OTP `123456`. See [Paystack's test payments](https://paystack.com/docs/payments/test-payments/).

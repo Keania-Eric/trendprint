@@ -2,6 +2,7 @@ package services
 
 import (
 	"context"
+	"log"
 	"strings"
 	"time"
 
@@ -35,7 +36,7 @@ func New(env *config.Env, app *laravel.App) Services {
 		Timeout(20 * time.Second)
 	return Services{
 		StoreName:      name,
-		AdminPassword:  env.String("ADMIN_PASSWORD", ""),
+		AdminPassword:  adminPassword(env),
 		AppURL:         base,
 		PaystackSecret: secret,
 		PaystackPublic: env.String("PAYSTACK_PUBLIC_KEY", ""),
@@ -46,6 +47,19 @@ func New(env *config.Env, app *laravel.App) Services {
 // From returns the services for this request or job.
 func From(ctx context.Context) *Services {
 	return laravel.ServicesOf[*Services](ctx)
+}
+
+// adminPassword reads ADMIN_PASSWORD. Production refuses an empty value
+// and the example string "changeme", so a public deploy cannot boot an admin
+// session with a password that shipped in the repository.
+func adminPassword(env *config.Env) string {
+	password := strings.TrimSpace(env.String("ADMIN_PASSWORD", ""))
+	production := strings.EqualFold(env.String("APP_ENV", "production"), "production")
+	if production && (password == "" || strings.EqualFold(password, "changeme")) {
+		log.Print("ADMIN_PASSWORD must be set to a unique secret when APP_ENV=production; admin login is disabled")
+		return ""
+	}
+	return password
 }
 
 // PaystackReady reports whether a secret key is configured.

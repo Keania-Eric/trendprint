@@ -17,5 +17,7 @@ mkdir -p storage/database storage/app/public storage/app/private storage/logs
 go run . migrate --force
 go run . db:seed
 echo "Shop is starting at http://127.0.0.1:8000"
-echo "Admin password is the ADMIN_PASSWORD value in .env (example default: changeme)"
+if ! grep -Eq '^ADMIN_PASSWORD=.+' .env; then
+  echo "Set ADMIN_PASSWORD in .env before signing in at /admin. Production will not accept an empty password."
+fi
 exec go run .

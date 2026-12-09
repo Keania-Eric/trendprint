@@ -1,8 +1,10 @@
 *.log
 .DS_Store
 .env
-.env.backup
-.env.production
+.env.*
+!.env.example
+*.pem
+*.key
 /.codex
 /.cursor/
 /.idea
@@ -31,7 +33,13 @@
 /e2e/.state.json
 /e2e/playwright-report
 /e2e/test-results
+/e2e/blob-report
 /e2e/shots
+playwright-report/
+test-results/
+blob-report/
+*.sqlite
+*.sqlite-*
 /storage/app/public/*
 !/storage/app/public/.gitkeep
 Thumbs.db
