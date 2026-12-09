@@ -9,6 +9,7 @@ import (
 
 	"app/actions"
 	"app/cart"
+	"app/models"
 	"app/nigeria"
 )
 
@@ -37,6 +38,12 @@ type Page struct {
 	BodyClass string
 	Quote     actions.Quote
 	States    []string
+	Name      string
+	Phone     string
+	Email     string
+	Address   string
+	State     string
+	City      string
 }
 
 func Show(r *web.Request) *web.Response {
@@ -47,11 +54,16 @@ func Show(r *web.Request) *web.Response {
 	if len(quote.Lines) == 0 {
 		return web.Redirect("/").With("error", "Your bag is empty.")
 	}
-	return web.View("checkout.show", Page{
-		BodyClass: "page",
-		Quote:     quote,
-		States:    nigeria.States,
-	})
+	page := Page{BodyClass: "page", Quote: quote, States: nigeria.States}
+	if user := models.CurrentUser(r); user != nil {
+		page.Name = user.Name
+		page.Phone = user.Phone
+		page.Email = user.Email
+		page.Address = user.Address
+		page.State = user.State
+		page.City = user.City
+	}
+	return web.View("checkout.show", page)
 }
 
 func Store(r *web.Request) *web.Response {

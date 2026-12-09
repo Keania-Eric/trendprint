@@ -47,6 +47,7 @@ func PlaceOrder(ctx context.Context, bag cart.Cart, in CheckoutInput) (string, m
 	order := models.Order{
 		Reference:    reference,
 		Status:       models.OrderPending,
+		UserID:       buyerID(ctx),
 		Name:         strings.TrimSpace(in.Name),
 		Phone:        strings.TrimSpace(in.Phone),
 		Email:        strings.TrimSpace(in.Email),
@@ -157,6 +158,15 @@ func MarkPaid(ctx context.Context, reference, paystackStatus string, amount int6
 			"paystack_status": paystackStatus,
 		})
 	})
+}
+
+func buyerID(ctx context.Context) *int64 {
+	user := models.CurrentUser(ctx)
+	if user == nil {
+		return nil
+	}
+	id := user.ID
+	return &id
 }
 
 func newReference() (string, error) {

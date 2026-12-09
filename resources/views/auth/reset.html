@@ -1,0 +1,16 @@
+{{template "layout" .}}
+{{define "content"}}
+<main class="checkout auth-card">
+    <h1>Choose a new password</h1>
+    {{if .Invalid}}<p class="form-error">This reset link is invalid or expired.</p>{{end}}
+    {{with errors}}<ul class="form-error">{{range .}}{{range .Messages}}<li>{{.}}</li>{{end}}{{end}}</ul>{{end}}
+    <form class="stack" method="post" action="/reset-password">
+        {{csrfField}}
+        <input type="hidden" name="token" value="{{.Token}}">
+        <label>Email<input name="email" type="email" autocomplete="username" readonly value="{{.Email}}"></label>
+        <label>New password<input name="password" type="password" autocomplete="new-password" required minlength="8"></label>
+        <label>Confirm password<input name="password_confirmation" type="password" autocomplete="new-password" required></label>
+        <button class="bag-btn" type="submit"><span>Save password</span></button>
+    </form>
+</main>
+{{end}}

@@ -65,9 +65,9 @@ Laravel Go 0.x can still change. A few choices are deliberate, not missing APIs:
 
 - The storefront is server-rendered HTML (`resources/views`) plus `public/js/store.js`. New apps ship Inertia, React, and Vite. Views are a supported part of the framework, and they keep the rail and the scroll scenes in one small script with no Node build. `./dev` is one Go command because of that.
 - `number.Cents` prints other currencies as `1,250.00 NGN`. Naira is formatted in `money.Naira` so the symbol sits in front and thousands are grouped.
-- The desktop rack and the letters moment are pinned with a small scroll handler in `public/js/store.js`, the same idea as ScrollTrigger without shipping GSAP. `prefers-reduced-motion` turns the pins off and leaves a static page. The phone rail is a damped spring: swipe velocity leans each garment, then it settles. That loop also stops when everything is still.
+- The desktop rack and the letters moment are pinned with a small scroll handler in `public/js/store.js`, the same idea as ScrollTrigger without shipping GSAP. `prefers-reduced-motion` turns the pins off and leaves a static page. The phone rail, the rack, and the bag drawer are damped springs: swipe velocity leans each garment, then it settles. Those loops stop when everything is still.
 - Admin uploads accept PNG, JPEG, and WebP. The seeded placeholders are SVG (and the lookbook photos are JPEG) so the first paint does not need a database file.
-- Customer accounts are not part of this shop. Admin is one shared password in the session, not the `users` table. The users migration stays because the skeleton's session auth middleware expects it.
+- Customers can register, log in, and reset a password. Outside production the reset link is written to stderr instead of being emailed. Guest checkout still works. Admin stays a separate password, not a row in `users`.
 
 ## Tests
 
@@ -76,6 +76,12 @@ go test ./...
 ```
 
 They use an in-memory SQLite database. Covered: cart totals (discount, and shipping kept out of the estimated total), checkout through a faked Paystack initialize and verify, the webhook signature, and the admin password.
+
+The browser suite lives in `e2e/` (Playwright, its own `package.json`). It boots this app on a fresh SQLite file and runs the same shop flows on an iPhone 13 viewport and at 1440×900.
+
+```sh
+cd e2e && npm install && npx playwright test
+```
 
 ## Deploy a binary
 

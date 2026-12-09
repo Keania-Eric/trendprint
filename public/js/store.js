@@ -1,5 +1,7 @@
-(function () {
+import { spring } from "./vendor/spring.js";
+
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.documentElement.dataset.motion = reduced ? "reduce" : "full";
   const desktopQuery = window.matchMedia("(min-width: 1024px)");
   const garments = (window.STORE && window.STORE.garments) || [];
   const byId = Object.create(null);
@@ -36,15 +38,59 @@
   const drawer = document.querySelector("[data-drawer]");
   const sheet = document.querySelector("[data-sheet]");
 
+  let stopDrawer = () => {};
+  let stopSheet = () => {};
+  let stopOverlay = () => {};
+  function toast(message) {
+    const el = document.querySelector("[data-toast]");
+    if (!el) return;
+    el.textContent = message;
+    el.classList.add("is-on");
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(() => el.classList.remove("is-on"), 2400);
+  }
+  function slide(el, from, to, axis, stopRef, done) {
+    if (!el) return () => {};
+    el.hidden = false;
+    el.classList.add("is-on");
+    const apply = (value, finished) => {
+      const x = axis === "x" ? value : 0;
+      const y = axis === "y" ? value : 0;
+      el.style.transform = `translate3d(${x}%, ${y}%, 0)`;
+      if (finished && to > 50) {
+        el.hidden = true;
+        el.classList.remove("is-on");
+      }
+      if (finished) done?.();
+    };
+    stopRef();
+    return spring(from, to, { stiffness: axis === "x" ? 320 : 280, damping: 28, reduced }, apply);
+  }
+  function fadeOverlay(to) {
+    if (!overlay) return;
+    if (to > 0) {
+      overlay.hidden = false;
+      overlay.classList.add("is-on");
+    }
+    stopOverlay();
+    stopOverlay = spring(to > 0 ? 0 : 1, to, { stiffness: 400, damping: 40, reduced }, (value, finished) => {
+      overlay.style.opacity = String(value);
+      if (finished && to === 0) {
+        overlay.hidden = true;
+        overlay.classList.remove("is-on");
+      }
+    });
+  }
   function openDrawer() {
     if (!drawer) return;
-    drawer.hidden = false;
-    if (overlay) overlay.hidden = false;
+    stopDrawer = slide(drawer, 110, 0, "x", stopDrawer);
+    fadeOverlay(1);
     loadCart();
   }
   function closeDrawer() {
-    if (drawer) drawer.hidden = true;
-    if (overlay && (!sheet || sheet.hidden)) overlay.hidden = true;
+    if (!drawer) return;
+    stopDrawer = slide(drawer, 0, 110, "x", stopDrawer, () => drawer.classList.remove("is-on"));
+    if (!sheet || !sheet.classList.contains("is-on")) fadeOverlay(0);
   }
   document.querySelectorAll("[data-cart]").forEach((btn) => btn.addEventListener("click", openDrawer));
   document.querySelector("[data-drawer-close]")?.addEventListener("click", closeDrawer);
@@ -96,7 +142,7 @@
       await postJSON("/cart/discount", { code });
       loadCart();
     } catch (err) {
-      alert(err.message);
+      toast(err.message);
     }
   });
 
@@ -132,7 +178,8 @@
     sheetId = id;
     sheetFace = "front";
     sheetSize = "";
-    sheet.hidden = false;
+    stopSheet = slide(sheet, 104, 0, "y", stopSheet);
+    fadeOverlay(1);
     sheet.querySelector("[data-sheet-img]").src = g.front;
     sheet.querySelector("[data-sheet-img]").alt = g.name + " in " + g.color;
     sheet.querySelector("[data-sheet-count]").textContent = g.indexLabel + " / " + g.totalLabel;
@@ -158,8 +205,9 @@
     sheet.querySelector("[data-sheet-close]").focus();
   }
   function closeSheet() {
-    if (sheet) sheet.hidden = true;
-    if (overlay && (!drawer || drawer.hidden)) overlay.hidden = true;
+    if (!sheet) return;
+    stopSheet = slide(sheet, 0, 104, "y", stopSheet, () => sheet.classList.remove("is-on"));
+    if (!drawer || !drawer.classList.contains("is-on")) fadeOverlay(0);
   }
   document.querySelectorAll("[data-open]").forEach((btn) => {
     if (btn.classList.contains("hang") || btn.classList.contains("story")) {
@@ -254,8 +302,12 @@
     const spacing = 148;
     const angles = items.map(() => 0);
     const angV = items.map(() => 0);
-    const min = Math.min(40, width - items.length * spacing);
+    let min = 40;
     const max = 24;
+    function recompute() {
+      width = stage.clientWidth;
+      min = Math.min(40, width - items.length * spacing);
+    }
 
     function yAt(x) {
       const n = (x - width / 2) / (width / 2 || 1);
@@ -273,8 +325,7 @@
         const x = 24 + i * spacing + offset;
         const y = yAt(x);
         const deg = angles[i] * 180 / Math.PI;
-        const w = el.offsetWidth || 168;
-        el.style.transform = `translate3d(${x - w / 2}px, ${y - 8}px, 0) rotate(${deg}deg)`;
+        el.style.transform = `translate3d(${x - 84}px, ${y - 8}px, 0) rotate(${deg}deg)`;
       });
     }
     let raf = 0;
@@ -305,7 +356,7 @@
     }
     function wake() { if (!raf) raf = requestAnimationFrame(step); }
     function bounds() {
-      width = stage.clientWidth;
+      recompute();
       drawRail();
       place();
     }
@@ -367,6 +418,18 @@
     window.addEventListener("resize", bounds);
   }
 
+  function setWords(el, text) {
+    const parts = String(text).trim().split(/\s+/).filter(Boolean);
+    el.replaceChildren();
+    parts.forEach((word, i) => {
+      const s = document.createElement("span");
+      s.className = "nm";
+      s.style.setProperty("--i", String(i));
+      s.textContent = word;
+      el.appendChild(s);
+    });
+  }
+
   function bootRack() {
     const pin = document.querySelector("[data-rack-pin]");
     if (!pin || !desktopQuery.matches) return;
@@ -376,42 +439,90 @@
     if (!reduced) pin.style.height = (n * 90) + "vh";
     let index = 0;
     const detail = document.querySelector("[data-detail]");
-    function apply(el, slot) {
-      const d = slot;
-      let x = 6;
-      let y = 16;
-      let rot = 0;
-      let scale = 1;
-      let z = 80;
-      let opacity = 1;
-      if (d < 0) {
-        x = -28; y = 18; rot = -75; scale = 0.85; z = 20; opacity = d < -1 ? 0 : 0.35;
-      } else if (d > 0) {
-        x = 30 + d * 6.2;
-        y = 16 + d * 1.6;
-        rot = 78;
-        scale = Math.max(0.34, 0.58 - d * 0.05);
-        z = -d * 70;
-        opacity = d > 6 ? 0 : 1;
-      } else {
-        x = 6; y = 16;
-      }
-      const img = el.querySelector("img");
-      const side = el.dataset.side;
-      if (img) img.src = Math.abs(rot) > 60 && side ? side : el.dataset.front;
-      const shown = Math.abs(rot) > 60 && side ? Math.sign(rot) * 14 : rot;
-      el.style.left = x + "%";
-      el.style.top = y + "%";
-      el.style.opacity = opacity;
-      el.style.zIndex = String(20 - Math.abs(d));
-      el.style.transform = `translateZ(${z}px) rotateY(${shown}deg) scale(${scale})`;
+    const stage = pin.querySelector("[data-rack]");
+    const visuals = pieces.map(() => ({ x: 0, y: 0, rot: 0, sc: 1, z: 0, op: 1, vx: 0, vy: 0, vr: 0, vs: 0, vz: 0, vo: 0 }));
+    let targets = pieces.map(() => ({ x: 0, y: 0, rot: 0, sc: 1, z: 0, op: 1 }));
+    let stageW = 1;
+    let stageH = 1;
+    let pinTop = 0;
+    let pinHeight = 0;
+    let rackFrame = 0;
+    function measure() {
+      stageW = stage?.clientWidth || 1;
+      stageH = stage?.clientHeight || 1;
+      pinTop = pin.offsetTop;
+      pinHeight = pin.offsetHeight;
+    }
+    function pose(d) {
+      if (d < 0) return { x: -0.28, y: 0.18, rot: -75, sc: 0.85, z: 20, op: d < -1 ? 0 : 0.35 };
+      if (d > 0) return { x: 0.3 + d * 0.062, y: 0.16 + d * 0.016, rot: 78, sc: Math.max(0.34, 0.58 - d * 0.05), z: -d * 70, op: d > 6 ? 0 : 1 };
+      return { x: 0.06, y: 0.16, rot: 0, sc: 1, z: 80, op: 1 };
+    }
+    function approach(current, velocity, target, dt) {
+      if (reduced) return [target, 0, false];
+      const accel = 170 * (target - current) - 22 * velocity;
+      velocity += accel * dt;
+      current += velocity * dt;
+      return [current, velocity, Math.abs(target - current) > 0.001 || Math.abs(velocity) > 0.02];
+    }
+    function writeRack(now) {
+      const dt = Math.min(0.032, (now - (writeRack.last || now)) / 1000 || 0.016);
+      writeRack.last = now;
+      let moving = false;
+      pieces.forEach((el, i) => {
+        const v = visuals[i];
+        const t = targets[i];
+        let live;
+        [v.x, v.vx, live] = approach(v.x, v.vx, t.x, dt); moving = moving || live;
+        [v.y, v.vy, live] = approach(v.y, v.vy, t.y, dt); moving = moving || live;
+        [v.rot, v.vr, live] = approach(v.rot, v.vr, t.rot, dt); moving = moving || live;
+        [v.sc, v.vs, live] = approach(v.sc, v.vs, t.sc, dt); moving = moving || live;
+        [v.z, v.vz, live] = approach(v.z, v.vz, t.z, dt); moving = moving || live;
+        [v.op, v.vo, live] = approach(v.op, v.vo, t.op, dt); moving = moving || live;
+        const shown = Math.abs(v.rot) > 55 && el.dataset.side ? Math.sign(v.rot || 1) * 14 : v.rot;
+        el.style.opacity = String(v.op);
+        el.style.transform = `translate3d(${v.x * stageW}px, ${v.y * stageH}px, ${v.z}px) rotateY(${shown}deg) scale(${v.sc})`;
+      });
+      rackFrame = moving ? requestAnimationFrame(writeRack) : 0;
+    }
+    function aim(active) {
+      pieces.forEach((el, i) => {
+        targets[i] = pose(i - active);
+        const img = el.querySelector("img");
+        const useSide = Math.abs(targets[i].rot) > 60 && el.dataset.side;
+        const next = useSide ? el.dataset.side : el.dataset.front;
+        if (img && img.getAttribute("src") !== next) img.src = next;
+      });
+      if (!rackFrame) rackFrame = requestAnimationFrame(writeRack);
+    }
+    let holdRack = 0;
+    if (detail) {
+      detail.addEventListener("pointerdown", () => { holdRack = performance.now() + 1000; });
+      detail.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-detail-sizes] button");
+        if (!btn || btn.disabled) return;
+        holdRack = performance.now() + 1000;
+        detail.dataset.chosen = btn.dataset.size;
+        btn.parentElement.querySelectorAll("button").forEach((b) => b.classList.toggle("is-on", b === btn));
+      });
     }
     function show(i) {
-      pieces.forEach((el, idx) => apply(el, idx - i));
+      aim(i);
       const g = byId[Number(pieces[i].dataset.id)];
       if (!g || !detail) return;
+      const add = detail.querySelector("[data-detail-add]");
+      const same = add && add.dataset.id === String(g.id);
+      if (!same) delete detail.dataset.chosen;
       detail.querySelector("[data-detail-count]").textContent = g.indexLabel + " / " + g.totalLabel;
-      detail.querySelector("[data-detail-name]").textContent = g.name;
+      const title = detail.querySelector(".piece-name");
+      const nameEl = detail.querySelector("[data-detail-name]");
+      if (nameEl) setWords(nameEl, g.name);
+      if (title && show.seen && !reduced) {
+        title.classList.remove("in-blur");
+        void title.offsetWidth;
+        title.classList.add("in-blur");
+      }
+      show.seen = true;
       detail.querySelectorAll("[data-detail-color], [data-detail-color-2]").forEach((el) => { el.textContent = g.color; });
       detail.querySelector("[data-detail-price]").textContent = g.price;
       const price2 = detail.querySelector("[data-detail-price-2]");
@@ -420,21 +531,24 @@
       detail.querySelector("[data-detail-fit]").textContent = g.fit;
       const link = detail.querySelector("[data-detail-link]");
       if (link) link.href = "/products/" + g.slug;
-      const add = detail.querySelector("[data-detail-add]");
-      if (add) add.dataset.id = g.id;
       const sizes = detail.querySelector("[data-detail-sizes]");
       sizes.innerHTML = g.sizes.map((s) => `<button type="button" data-size="${s.label}" ${s.available ? "" : "disabled"}>${s.label}</button>`).join("");
-      let chosen = "";
-      sizes.querySelectorAll("button").forEach((btn) => btn.addEventListener("click", () => {
-        chosen = btn.dataset.size;
-        sizes.querySelectorAll("button").forEach((b) => b.classList.toggle("is-on", b === btn));
-      }));
+      const keep = detail.dataset.chosen;
+      if (keep) {
+        const kept = [...sizes.querySelectorAll("button")].find((b) => b.dataset.size === keep && !b.disabled);
+        if (kept) kept.classList.add("is-on");
+        else delete detail.dataset.chosen;
+      }
+      if (!add) return;
+      add.dataset.id = g.id;
       add.onclick = async () => {
         const label = add.querySelector("[data-add-label]");
-        if (!chosen) { if (label) label.textContent = "Choose a size"; return; }
+        const picked = detail.dataset.chosen;
+        const live = [...sizes.querySelectorAll("button")].find((b) => b.dataset.size === picked && !b.disabled);
+        if (!live) { if (label) label.textContent = "Choose a size"; return; }
         if (label) label.textContent = "Adding...";
         try {
-          const quote = await postJSON("/cart/items", { product_id: Number(add.dataset.id), size: chosen, quantity: 1, mode: "add" });
+          const quote = await postJSON("/cart/items", { product_id: Number(add.dataset.id), size: picked, quantity: 1, mode: "add" });
           setCount(quote.count);
           if (label) label.textContent = "Added";
           add.classList.add("is-done");
@@ -445,21 +559,30 @@
         }
       };
     }
+    let scrollQueued = false;
     function fromScroll() {
-      if (reduced) return;
-      const travel = pin.offsetHeight - window.innerHeight;
-      const p = travel <= 0 ? 0 : Math.min(1, Math.max(0, (window.scrollY - pin.offsetTop) / travel));
-      const next = Math.round(p * (n - 1));
-      if (next !== index) { index = next; show(index); }
+      if (reduced || scrollQueued || performance.now() < holdRack) return;
+      scrollQueued = true;
+      requestAnimationFrame(() => {
+        scrollQueued = false;
+        const travel = pinHeight - window.innerHeight;
+        const p = travel <= 0 ? 0 : Math.min(1, Math.max(0, (window.scrollY - pinTop) / travel));
+        const next = Math.round(p * (n - 1));
+        if (next !== index) { index = next; show(index); }
+      });
     }
     pieces.forEach((el) => el.addEventListener("click", () => {
       const i = Number(el.dataset.index);
       if (reduced) { index = i; show(i); return; }
-      const travel = pin.offsetHeight - window.innerHeight;
-      const top = pin.offsetTop + (n === 1 ? 0 : (i / (n - 1)) * travel);
+      const travel = pinHeight - window.innerHeight;
+      const top = pinTop + (n === 1 ? 0 : (i / (n - 1)) * travel);
       window.scrollTo({ top, behavior: "smooth" });
     }));
+    measure();
+    aim(0);
+    visuals.forEach((v, i) => Object.assign(v, targets[i]));
     show(0);
+    window.addEventListener("resize", measure);
     if (!reduced) window.addEventListener("scroll", fromScroll, { passive: true });
   }
 
@@ -472,8 +595,14 @@
     const buttons = [...document.querySelectorAll("[data-look]")];
     function activate(btn) {
       buttons.forEach((b) => b.classList.toggle("is-on", b === btn));
-      if (photo) photo.src = btn.dataset.image;
-      if (cut && btn.dataset.cutout) cut.src = btn.dataset.cutout;
+      const swap = (img, src) => {
+        if (!img || !src || img.getAttribute("src") === src) return;
+        if (reduced) { img.src = src; return; }
+        img.style.opacity = "0";
+        window.setTimeout(() => { img.src = src; img.style.opacity = "1"; }, 160);
+      };
+      swap(photo, btn.dataset.image);
+      swap(cut, btn.dataset.cutout);
       if (name) name.innerHTML = escapeHTML(btn.dataset.name) + (btn.dataset.color ? " <em>in " + escapeHTML(btn.dataset.color) + "</em>" : "");
     }
     buttons.forEach((btn) => {
@@ -494,13 +623,27 @@
     }
     if (reduced) return;
     pin.style.height = "260vh";
+    let letterTop = 0;
+    let letterHeight = 0;
+    let letterQueued = false;
+    const measureLetters = () => {
+      letterTop = pin.offsetTop;
+      letterHeight = pin.offsetHeight;
+    };
+    measureLetters();
+    window.addEventListener("resize", measureLetters);
     function onScroll() {
-      const travel = pin.offsetHeight - window.innerHeight;
-      const p = travel <= 0 ? 0 : Math.min(1, Math.max(0, (window.scrollY - pin.offsetTop) / travel));
-      word.style.transform = `scale(${1 + p * 6.5})`;
-      const open = p > 0.84;
-      pin.classList.toggle("is-open", open);
-      document.querySelector(".d-head")?.classList.toggle("on-dark", open);
+      if (letterQueued) return;
+      letterQueued = true;
+      requestAnimationFrame(() => {
+        letterQueued = false;
+        const travel = letterHeight - window.innerHeight;
+        const p = travel <= 0 ? 0 : Math.min(1, Math.max(0, (window.scrollY - letterTop) / travel));
+        word.style.transform = `scale(${1 + p * 6.5})`;
+        const open = p > 0.84;
+        pin.classList.toggle("is-open", open);
+        document.querySelector(".d-head")?.classList.toggle("on-dark", open);
+      });
     }
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
@@ -513,4 +656,3 @@
   } else {
     bootRail();
   }
-})();

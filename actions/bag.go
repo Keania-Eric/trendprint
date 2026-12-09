@@ -3,7 +3,9 @@ package actions
 import (
 	"context"
 	"fmt"
+	"strings"
 
+	"go.laravel.com/db"
 	"go.laravel.com/model"
 	"go.laravel.com/web"
 
@@ -87,6 +89,26 @@ func ApplyCode(r *web.Request, code string) (Quote, error) {
 	bag.Code = code
 	cart.Save(r, bag)
 	return Price(r, bag)
+}
+
+// KeepBag puts a guest bag back if signing in replaced the session.
+func KeepBag(r *web.Request, before cart.Cart) {
+	after := cart.Get(r)
+	if len(after.Lines) == 0 && (len(before.Lines) > 0 || before.Code != "") {
+		cart.Save(r, before)
+	}
+}
+
+// ClaimOrders attaches guest orders that used this email to the account.
+func ClaimOrders(ctx context.Context, user *models.User) error {
+	if user == nil {
+		return nil
+	}
+	_, err := db.Exec(ctx,
+		"update orders set user_id = ? where user_id is null and lower(email) = ?",
+		user.ID, strings.ToLower(user.Email),
+	)
+	return err
 }
 
 // QuoteFor returns the priced bag on the request.

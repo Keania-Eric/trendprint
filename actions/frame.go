@@ -22,6 +22,8 @@ type Frame struct {
 	Instagram string
 	Email     string
 	FreeOver  string
+	LoggedIn  bool
+	UserName  string
 }
 
 // ShopFrame loads the header and footer from settings.
@@ -41,6 +43,10 @@ func ShopFrame(r *web.Request, count int) Frame {
 	frame.Email = settings.SocialEmail
 	if settings.FreeDeliveryOverKobo > 0 {
 		frame.FreeOver = money.Naira(settings.FreeDeliveryOverKobo, false)
+	}
+	if user := models.CurrentUser(r); user != nil {
+		frame.LoggedIn = true
+		frame.UserName = user.Name
 	}
 	return frame
 }

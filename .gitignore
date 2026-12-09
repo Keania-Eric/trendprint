@@ -23,6 +23,15 @@
 /storage/database/*.sqlite
 /storage/database/*.sqlite-*
 /storage/logs/*
+/e2e/node_modules
+/e2e/store-e2e
+/e2e/*.sqlite
+/e2e/*.sqlite-*
+/e2e/*.log
+/e2e/.state.json
+/e2e/playwright-report
+/e2e/test-results
+/e2e/shots
 /storage/app/public/*
 !/storage/app/public/.gitkeep
 Thumbs.db

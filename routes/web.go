@@ -3,6 +3,7 @@ package routes
 import (
 	"net/http"
 
+	"go.laravel.com/auth"
 	"go.laravel.com/config"
 	"go.laravel.com/head"
 	"go.laravel.com/middleware"
@@ -10,6 +11,7 @@ import (
 	"go.laravel.com/web"
 
 	"app/adminauth"
+	"app/handlers/account"
 	"app/handlers/adminlooks"
 	"app/handlers/adminorders"
 	"app/handlers/adminproducts"
@@ -21,9 +23,12 @@ import (
 	"app/handlers/cartpage"
 	"app/handlers/checkout"
 	"app/handlers/home"
+	"app/handlers/logins"
 	"app/handlers/orders"
+	"app/handlers/passwords"
 	"app/handlers/paystackhooks"
 	"app/handlers/products"
+	"app/handlers/registrations"
 	"app/handlers/seo"
 	"app/handlers/subscribers"
 )
@@ -41,7 +46,25 @@ func Web(route *routing.Router, cfg *config.Config) {
 	route.Post("/checkout", checkout.Store).Name("checkout.store")
 	route.Get("/checkout/callback", checkout.Callback).Name("checkout.callback")
 	route.Get("/orders/{order}", orders.Show).Name("orders.show")
-	route.Post("/newsletter", subscribers.Store).Name("newsletter.store")
+	route.Post("/newsletter", subscribers.Store).
+		Middleware(middleware.ThrottlePerMinute(10).WithBucket("newsletter")).
+		Name("newsletter.store")
+
+	guest := route.Middleware(auth.RedirectIfAuthenticated{})
+	guest.Get("/login", logins.Show).Name("login")
+	guest.Post("/login", logins.Store).Middleware(middleware.ThrottlePerMinute(30).WithBucket("login"))
+	guest.Get("/register", registrations.Show).Name("register")
+	guest.Post("/register", registrations.Store).Middleware(middleware.ThrottlePerMinute(20).WithBucket("register"))
+	guest.Get("/forgot-password", passwords.ShowForgot).Name("password.request")
+	guest.Post("/forgot-password", passwords.Send).Middleware(middleware.ThrottlePerMinute(5).WithBucket("forgot"))
+	guest.Get("/reset-password/{token}", passwords.ShowReset).Name("password.reset")
+	guest.Post("/reset-password", passwords.Reset).Middleware(middleware.ThrottlePerMinute(10).WithBucket("reset"))
+
+	route.Post("/logout", logins.Destroy).Name("logout")
+	route.Middleware(auth.Authenticate{}).Group(func(route *routing.Router) {
+		route.Get("/account", account.Show).Name("account")
+		route.Put("/account", account.Update).Name("account.update")
+	})
 
 	route.Post("/paystack/webhook", paystackhooks.Store).
 		Without(middleware.ValidateCSRFToken{}).

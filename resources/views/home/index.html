@@ -12,7 +12,7 @@
             {{end}}
         {{end}}
     </div>
-    <p class="collection"><span>New collection</span><i></i><span>Premium streetwear</span></p>
+    <h1 class="collection"><span>New collection</span><i></i><span>Premium streetwear</span></h1>
     <nav class="filters" aria-label="Category">
         <a href="{{route "home"}}" class="{{if not $.Category}}is-on{{end}}">All</a>
         <a href="{{route "home"}}?category=hoodies" class="{{if eq $.Category "hoodie"}}is-on{{end}}">Hoodies</a>
@@ -31,6 +31,16 @@
         {{end}}
         {{if not .Garments}}<p class="empty-rail">Nothing on the rail in this category.</p>{{end}}
     </div>
+    <section class="letter letter-mobile" id="notes-mobile">
+        <h2>Notes from the studio.</h2>
+        <p>One letter a season. New pieces, nothing else.</p>
+        <form method="post" action="{{route "newsletter.store"}}">
+            {{csrfField}}
+            <label class="sr" for="email-mobile">Email</label>
+            <input id="email-mobile" name="email" type="email" autocomplete="email" placeholder="Email address" required>
+            <button type="submit" aria-label="Subscribe">→</button>
+        </form>
+    </section>
 </main>
 
 <div class="sheet" data-sheet hidden role="dialog" aria-modal="true" aria-labelledby="sheet-name">

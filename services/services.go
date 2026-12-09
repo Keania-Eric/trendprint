@@ -28,7 +28,8 @@ func New(env *config.Env, app *laravel.App) Services {
 		name = env.String("APP_NAME", "STORE NAME")
 	}
 	base := strings.TrimRight(env.String("APP_URL", "http://127.0.0.1:8000"), "/")
-	client := httpclient.BaseURL("https://api.paystack.co").
+	paystackURL := strings.TrimRight(env.String("PAYSTACK_BASE_URL", "https://api.paystack.co"), "/")
+	client := httpclient.BaseURL(paystackURL).
 		Token(secret).
 		AcceptJSON().
 		Timeout(20 * time.Second)

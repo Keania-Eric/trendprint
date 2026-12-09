@@ -30,6 +30,7 @@ type Order struct {
 	TotalKobo      int64     `json:"total_kobo"`
 	DiscountCode   string    `json:"discount_code"`
 	PaystackStatus string    `json:"paystack_status"`
+	UserID         *int64    `json:"user_id"`
 	CreatedAt      time.Time `json:"created_at"`
 	UpdatedAt      time.Time `json:"updated_at"`
 }

@@ -1,7 +1,7 @@
 {{template "layout" .}}
 
 {{define "content"}}
-<article class="product-page">
+<main class="product-page">
     <a class="back" href="{{route "home"}}">Back to the rail</a>
     <div class="product-layout">
         <div class="product-photo">
@@ -43,5 +43,5 @@
             {{with session "status"}}<p class="form-note">{{.}}</p>{{end}}
         </div>
     </div>
-</article>
+</main>
 {{end}}
