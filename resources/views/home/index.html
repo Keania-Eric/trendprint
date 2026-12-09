@@ -1,0 +1,168 @@
+{{template "layout" .}}
+
+{{define "content"}}
+<main class="only-mobile mobile-home">
+    <div class="stories" aria-label="New arrivals">
+        {{range $i, $g := .Garments}}
+            {{if lt $i 6}}
+            <button class="story" type="button" data-open="{{$g.ID}}">
+                <span class="ring"><img src="{{$g.Front}}" alt=""></span>
+                <small>New arrivals</small>
+            </button>
+            {{end}}
+        {{end}}
+    </div>
+    <h1 class="collection"><span>New collection</span><i></i><span>Premium streetwear</span></h1>
+    <nav class="filters" aria-label="Category">
+        <a href="{{route "home"}}" class="{{if not $.Category}}is-on{{end}}">All</a>
+        <a href="{{route "home"}}?category=hoodies" class="{{if eq $.Category "hoodie"}}is-on{{end}}">Hoodies</a>
+        <a href="{{route "home"}}?category=polos" class="{{if eq $.Category "polo"}}is-on{{end}}">Polos</a>
+    </nav>
+    <div class="rail-stage" id="rail-stage">
+        <svg class="rail-line" id="rail-line" viewBox="0 0 1000 80" preserveAspectRatio="none" aria-hidden="true">
+            <path id="rail-path" d="M0 46 Q500 18 1000 46" fill="none" stroke="#b7b7b7" stroke-width="2" vector-effect="non-scaling-stroke"></path>
+        </svg>
+        {{range .Garments}}
+        <button class="hang" type="button" data-open="{{.ID}}" style="--i: {{.Index}}">
+            <span class="hook" aria-hidden="true"></span>
+            <img src="{{.Front}}" alt="{{.Name}} in {{.Color}}" width="400" height="520" draggable="false">
+            <span class="tag"><span class="string"></span><span class="card">{{.PriceTag}}</span></span>
+        </button>
+        {{end}}
+        {{if not .Garments}}<p class="empty-rail">Nothing on the rail in this category.</p>{{end}}
+    </div>
+    <section class="letter letter-mobile" id="notes-mobile">
+        <h2>Notes from the studio.</h2>
+        <p>One letter a season. New pieces, nothing else.</p>
+        <form method="post" action="{{route "newsletter.store"}}">
+            {{csrfField}}
+            <label class="sr" for="email-mobile">Email</label>
+            <input id="email-mobile" name="email" type="email" autocomplete="email" placeholder="Email address" required>
+            <button type="submit" aria-label="Subscribe">→</button>
+        </form>
+    </section>
+</main>
+
+<div class="sheet" data-sheet hidden role="dialog" aria-modal="true" aria-labelledby="sheet-name">
+    <button class="sheet-close" type="button" data-sheet-close>Close <span aria-hidden="true">×</span></button>
+    <div class="sheet-photo">
+        <svg class="wood" viewBox="0 0 220 70" aria-hidden="true"><path d="M110 8a7 7 0 1 1 .1 0V22" fill="none" stroke="#8a5a32" stroke-width="3"/><path d="M110 24 L28 58 Q110 40 192 58 L110 24Z" fill="#a56b3c"/></svg>
+        <img data-sheet-img alt="" width="400" height="520">
+    </div>
+    <p class="counter" data-sheet-count></p>
+    <h2 id="sheet-name" data-sheet-name></h2>
+    <p class="sheet-price" data-sheet-price></p>
+    <div class="faces" role="group" aria-label="View">
+        <button type="button" data-face="front" class="is-on">Front</button>
+        <button type="button" data-face="back">Back</button>
+    </div>
+    <p class="size-label">Size</p>
+    <div class="sizes" data-sheet-sizes></div>
+    <button class="add-btn" type="button" data-sheet-add>Add to cart</button>
+    <p class="added-row" data-sheet-added hidden><a href="#" data-open-cart>View cart →</a></p>
+    <a class="text-link" data-sheet-link href="{{route "home"}}">View product page</a>
+</div>
+
+<main class="only-desktop desktop-home" data-letter-image="{{.LetterImage}}">
+    <section class="rack-pin" data-rack-pin id="rack">
+        <div class="rack-sticky">
+            <div class="rack-stage" data-rack>
+                <div class="pole" aria-hidden="true"></div>
+                <div class="pole-shadow" aria-hidden="true"></div>
+                {{range $i, $g := .Garments}}
+                <button class="piece" type="button" data-index="{{$i}}" data-id="{{$g.ID}}" data-front="{{$g.Front}}" data-side="{{$g.Side}}">
+                    <svg class="wire" viewBox="0 0 80 36" aria-hidden="true"><path d="M40 3v6M40 9a4 4 0 1 1 .1 0M34 16h12L40 9M40 17L8 34M40 17l32 17" fill="none" stroke="#2a2a2a" stroke-width="1.4" stroke-linecap="round"/></svg>
+                    <img src="{{$g.Front}}" alt="{{$g.Name}} in {{$g.Color}}" draggable="false">
+                </button>
+                {{end}}
+                <p class="scroll-hint">Scroll</p>
+            </div>
+            <aside class="detail" data-detail>
+                {{if .Garments}}
+                {{with index .Garments 0}}
+                <p class="counter" data-detail-count>{{.IndexLabel}} / {{.TotalLabel}}</p>
+                <h1 class="piece-name"><span data-detail-name>{{.Name}}</span> <em>in <span data-detail-color>{{.Color}}</span></em></h1>
+                <p class="price-line" data-detail-price>{{.Price}}</p>
+                <p class="blurb" data-detail-blurb>{{.Description}}</p>
+                <dl class="meta">
+                    <div><dt>Colour</dt><dd data-detail-color-2>{{.Color}}</dd></div>
+                    <div><dt>Fit</dt><dd data-detail-fit>{{.Fit}}</dd></div>
+                    <div><dt>Sizes</dt><dd>S M L XL</dd></div>
+                </dl>
+                <div class="text-sizes" data-detail-sizes>
+                    {{range .Sizes}}
+                    <button type="button" data-size="{{.Label}}" {{if not .Available}}disabled{{end}}>{{.Label}}</button>
+                    {{end}}
+                </div>
+                <button class="bag-btn" type="button" data-detail-add data-id="{{.ID}}"><span data-add-label>Add to bag</span><span data-detail-price-2>{{.PriceTag}}</span></button>
+                <p class="ship-note">Free delivery on orders over {{$.FreeOver}}</p>
+                <a class="text-link" data-detail-link href="{{route "products.show" "product" .Slug}}">View product page</a>
+                {{end}}
+                {{else}}
+                <p class="blurb">Nothing in this category yet.</p>
+                {{end}}
+            </aside>
+        </div>
+    </section>
+
+    <section class="lookbook" id="lookbook">
+        <div class="look-copy">
+            <h2>Lookbook</h2>
+            <p>Hover over the looks.</p>
+            <ul>
+                {{range $i, $look := .Looks}}
+                <li><button type="button" data-look data-image="{{$look.Image}}" data-cutout="{{$look.Cutout}}" data-title="{{$look.Title}}" data-name="{{$look.Name}}" data-color="{{$look.Color}}" class="{{if eq $i 0}}is-on{{end}}">{{$look.Title}}</button></li>
+                {{end}}
+            </ul>
+            <p class="look-active" data-look-name>{{if .Looks}}{{(index .Looks 0).Name}} <em>in {{(index .Looks 0).Color}}</em>{{end}}</p>
+        </div>
+        <div class="look-photo">
+            {{if .Looks}}
+            <img data-look-photo alt="" data-src="{{(index .Looks 0).Image}}" width="900" height="1200">
+            {{end}}
+        </div>
+        <div class="look-cut">
+            {{if .Looks}}
+            <img data-look-cutout alt="" data-src="{{(index .Looks 0).Cutout}}" width="400" height="520">
+            {{end}}
+        </div>
+    </section>
+
+    <section class="letters-pin" data-letters id="letters">
+        <div class="letters-sticky">
+            <p class="kicker">{{.LetterKicker}}</p>
+            <p class="mask-word">{{.LetterWord}}</p>
+            <p class="sub">{{.LetterSub}}</p>
+        </div>
+    </section>
+
+    <section class="grid-wrap" id="grid">
+        <ul class="garment-grid">
+            {{range .Garments}}
+            <li>
+                <a href="{{route "products.show" "product" .Slug}}">
+                    <span class="mini-rail" aria-hidden="true"></span>
+                    <img src="{{.Front}}" alt="{{.Name}} in {{.Color}}" width="400" height="520" loading="lazy">
+                    <span class="grid-name">{{.Name}} <em>in {{.Color}}</em></span>
+                    <span class="grid-price">{{.PriceTag}}</span>
+                </a>
+            </li>
+            {{end}}
+        </ul>
+    </section>
+
+    <section class="letter" id="notes">
+        <h2>Notes from the studio.</h2>
+        <p>One letter a season. New pieces, nothing else.</p>
+        {{with session "status"}}<p class="form-note">{{.}}</p>{{end}}
+        <form method="post" action="{{route "newsletter.store"}}">
+            {{csrfField}}
+            <label class="sr" for="email">Email</label>
+            <input id="email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="Email address" required>
+            <button type="submit" aria-label="Subscribe">→</button>
+        </form>
+        {{with error "email"}}<p class="form-error">{{.}}</p>{{end}}
+    </section>
+</main>
+<script>window.STORE = {garments: {{.Catalog}}};</script>
+{{end}}

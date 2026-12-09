@@ -1,0 +1,13 @@
+{{template "layout" .}}
+{{define "content"}}
+<main class="checkout auth-card">
+    <h1>Reset password</h1>
+    {{with session "status"}}<p class="form-note">{{.}}</p>{{end}}
+    {{with errors}}<ul class="form-error">{{range .}}{{range .Messages}}<li>{{.}}</li>{{end}}{{end}}</ul>{{end}}
+    <form class="stack" method="post" action="{{route "password.request"}}">
+        {{csrfField}}
+        <label>Email<input name="email" type="email" autocomplete="username" required value="{{old "email"}}"></label>
+        <button class="bag-btn" type="submit"><span>Send reset link</span></button>
+    </form>
+</main>
+{{end}}

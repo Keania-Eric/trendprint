@@ -1,0 +1,36 @@
+{{template "layout" .}}
+{{define "content"}}
+<main class="checkout account">
+    <h1>{{.User.Name}}</h1>
+    <p class="blurb">{{.User.Email}}</p>
+    {{with session "status"}}<p class="form-note">{{.}}</p>{{end}}
+    {{with errors}}<ul class="form-error">{{range .}}{{range .Messages}}<li>{{.}}</li>{{end}}{{end}}</ul>{{end}}
+    <h2>Saved address</h2>
+    <form class="stack" method="post" action="{{route "account.update"}}">
+        {{csrfField}}{{methodField "PUT"}}
+        <label>Phone<input name="phone" type="tel" required value="{{old "phone" .User.Phone}}"></label>
+        <label>Street address<textarea name="address">{{old "address" .User.Address}}</textarea></label>
+        <label>State
+            <select name="state">
+                <option value="">Select a state</option>
+                {{range .States}}
+                <option value="{{.}}" {{if selected "state" . $.User.State}}selected{{end}}>{{.}}</option>
+                {{end}}
+            </select>
+        </label>
+        <label>City<input name="city" value="{{old "city" .User.City}}"></label>
+        <button class="bag-btn" type="submit"><span>Save address</span></button>
+    </form>
+    <h2>Orders</h2>
+    {{if .Orders}}
+    <ul class="summary">
+        {{range .Orders}}
+        <li><a href="/orders/{{.Order.Reference}}">{{.Order.Reference}}</a><span>{{.Order.Status}} · {{.Total}}</span></li>
+        {{end}}
+    </ul>
+    {{else}}
+    <p class="blurb">No orders yet.</p>
+    {{end}}
+    <form method="post" action="{{route "logout"}}">{{csrfField}}<button class="text-link" type="submit">Log out</button></form>
+</main>
+{{end}}

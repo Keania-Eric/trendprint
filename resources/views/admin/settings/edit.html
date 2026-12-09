@@ -1,0 +1,26 @@
+{{template "layout" .}}
+{{define "content"}}
+<main class="admin">
+    {{template "admin.nav" .}}
+    <h1>Settings</h1>
+    {{with session "status"}}<p class="form-note">{{.}}</p>{{end}}
+    {{with errors}}<ul class="form-error">{{range .}}{{range .Messages}}<li>{{.}}</li>{{end}}{{end}}</ul>{{end}}
+    <form class="stack" method="post" enctype="multipart/form-data" action="{{route "admin.settings.update"}}">
+        {{csrfField}}{{methodField "PUT"}}
+        <label>Shipping fee, naira<input name="shipping" type="number" min="0" value="{{old "shipping" .Shipping}}"></label>
+        <label>Free delivery over, naira<input name="free_over" type="number" min="0" value="{{old "free_over" .FreeOver}}"></label>
+        <label>Discount code<input name="discount_code" value="{{old "discount_code" .Setting.DiscountCode}}"></label>
+        <label>Discount percent<input name="discount_percent" type="number" min="0" max="100" value="{{old "discount_percent" .Setting.DiscountPercent}}"></label>
+        <label>Letters kicker<input name="letter_kicker" value="{{old "letter_kicker" .Setting.LetterKicker}}"></label>
+        <label>Letters word<input name="letter_word" value="{{old "letter_word" .Setting.LetterWord}}" placeholder="Leave blank to use the store name"></label>
+        <label>Letters line below<textarea name="letter_sub">{{old "letter_sub" .Setting.LetterSub}}</textarea></label>
+        <label>Letters image<input type="file" name="letter_image" accept="image/png,image/jpeg,image/webp"></label>
+        {{if .Setting.LetterImage}}<img class="thumb" src="{{.Setting.LetterImage}}" alt="">{{end}}
+        <label>Studio address<input name="studio_address" value="{{old "studio_address" .Setting.StudioAddress}}"></label>
+        <label>Studio hours<input name="studio_hours" value="{{old "studio_hours" .Setting.StudioHours}}"></label>
+        <label>Instagram URL<input name="social_instagram" value="{{old "social_instagram" .Setting.SocialInstagram}}"></label>
+        <label>Studio email<input name="social_email" value="{{old "social_email" .Setting.SocialEmail}}"></label>
+        <button class="bag-btn" type="submit"><span>Save</span></button>
+    </form>
+</main>
+{{end}}

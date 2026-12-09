@@ -1,0 +1,23 @@
+{{template "layout" .}}
+{{define "content"}}
+<main class="admin">
+    {{template "admin.nav" .}}
+    <header class="admin-title"><h1>Looks</h1><a href="{{route "admin.looks.create"}}">Add look</a></header>
+    {{with session "status"}}<p class="form-note">{{.}}</p>{{end}}
+    <table>
+        <thead><tr><th>Title</th><th>Photo</th><th></th></tr></thead>
+        <tbody>
+        {{range .Looks}}
+        <tr>
+            <td>{{.Title}}</td>
+            <td>{{if .Image}}<img class="thumb" src="{{.Image}}" alt="">{{end}}</td>
+            <td>
+                <a href="{{route "admin.looks.edit" "look" .ID}}">Edit</a>
+                <form method="post" action="{{route "admin.looks.destroy" "look" .ID}}">{{csrfField}}{{methodField "DELETE"}}<button type="submit">Delete</button></form>
+            </td>
+        </tr>
+        {{else}}<tr><td colspan="3">No looks yet.</td></tr>{{end}}
+        </tbody>
+    </table>
+</main>
+{{end}}

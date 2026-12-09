@@ -1,0 +1,8 @@
+<nav class="admin-nav">
+    <a href="{{route "admin.products.index"}}">Products</a>
+    <a href="{{route "admin.orders.index"}}">Orders</a>
+    <a href="{{route "admin.looks.index"}}">Looks</a>
+    <a href="{{route "admin.subscribers.index"}}">Letters</a>
+    <a href="{{route "admin.settings.edit"}}">Settings</a>
+    <form method="post" action="{{route "admin.logout"}}">{{csrfField}}<button type="submit">Log out</button></form>
+</nav>

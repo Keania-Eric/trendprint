@@ -1,0 +1,18 @@
+<div class="overlay" data-overlay hidden></div>
+<aside class="drawer" data-drawer hidden aria-labelledby="drawer-title" role="dialog" aria-modal="true">
+    <header class="drawer-head">
+        <h2 id="drawer-title">Bag</h2>
+        <button type="button" data-drawer-close aria-label="Close bag">Close</button>
+    </header>
+    <div class="drawer-body" data-drawer-body></div>
+    <footer class="drawer-foot">
+        <form class="code-row" data-code-form>
+            <label class="sr" for="code">Discount code</label>
+            <input id="code" name="code" placeholder="Discount code" autocomplete="off">
+            <button type="submit">Apply</button>
+        </form>
+        <p class="estimate"><span>Estimated total</span> <strong data-estimated>₦0.00</strong></p>
+        <p class="fine">Taxes and shipping calculated at checkout</p>
+        <a class="checkout-btn" href="{{route "checkout.show"}}">Checkout</a>
+    </footer>
+</aside>

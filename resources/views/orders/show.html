@@ -1,0 +1,17 @@
+{{template "layout" .}}
+
+{{define "content"}}
+<main class="checkout">
+    <p class="counter">{{.Order.Reference}}</p>
+    <h1>{{if eq .Order.Status "paid"}}Payment confirmed{{else}}Order {{.Order.Status}}{{end}}</h1>
+    {{with session "status"}}<p class="form-note">{{.}}</p>{{end}}
+    <p class="blurb">{{.Order.Name}} · {{.Order.City}}, {{.Order.State}}</p>
+    <ul class="summary">
+        {{range .Items}}
+        <li><span>{{.Name}} · {{.Size}} × {{.Quantity}}</span><span>{{naira .UnitPriceKobo}} each</span></li>
+        {{end}}
+    </ul>
+    <p class="sum-total"><span>Total</span><span>{{.Total}}</span></p>
+    <a class="text-link" href="{{route "home"}}">Back to the rail</a>
+</main>
+{{end}}

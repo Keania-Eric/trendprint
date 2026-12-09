@@ -1,0 +1,37 @@
+{{template "layout" .}}
+{{define "content"}}
+<main class="admin">
+    {{template "admin.nav" .}}
+    <h1>{{if .Editing}}Edit product{{else}}New product{{end}}</h1>
+    {{with errors}}<ul class="form-error">{{range .}}{{range .Messages}}<li>{{.}}</li>{{end}}{{end}}</ul>{{end}}
+    <form class="stack" method="post" enctype="multipart/form-data" action="{{if .Editing}}{{route "admin.products.update" "product" .Product.ID}}{{else}}{{route "admin.products.store"}}{{end}}">
+        {{csrfField}}
+        {{if .Editing}}{{methodField "PUT"}}{{end}}
+        <label>Name<input name="name" required value="{{old "name" .Product.Name}}"></label>
+        <label>Category
+            <select name="category">
+                <option value="hoodie" {{if selected "category" "hoodie" .Product.Category}}selected{{end}}>Hoodie</option>
+                <option value="polo" {{if selected "category" "polo" .Product.Category}}selected{{end}}>Polo</option>
+            </select>
+        </label>
+        <label>Colour word<input name="color_name" required value="{{old "color_name" .Product.ColorName}}" placeholder="Oat"></label>
+        <label>Description<textarea name="description">{{old "description" .Product.Description}}</textarea></label>
+        <label>Fit<input name="fit" value="{{old "fit" .Product.Fit}}"></label>
+        <label>Material<input name="material" value="{{old "material" .Product.Material}}"></label>
+        <label>Price in naira<input name="price" type="number" min="1" required value="{{old "price" .PriceNaira}}"></label>
+        <fieldset>
+            <legend>Stock by size</legend>
+            <label>S<input name="stock_s" type="number" min="0" value="{{old "stock_s" .StockS}}"></label>
+            <label>M<input name="stock_m" type="number" min="0" value="{{old "stock_m" .StockM}}"></label>
+            <label>L<input name="stock_l" type="number" min="0" value="{{old "stock_l" .StockL}}"></label>
+            <label>XL<input name="stock_xl" type="number" min="0" value="{{old "stock_xl" .StockXL}}"></label>
+        </fieldset>
+        <label>Front image<input type="file" name="front" accept="image/png,image/jpeg,image/webp"></label>
+        {{if .Product.FrontImage}}<img class="thumb" src="{{.Product.FrontImage}}" alt="">{{end}}
+        <label>Back image<input type="file" name="back" accept="image/png,image/jpeg,image/webp"></label>
+        {{if .Product.BackImage}}<img class="thumb" src="{{.Product.BackImage}}" alt="">{{end}}
+        <label class="check"><input type="hidden" name="featured" value="0"><input type="checkbox" name="featured" value="1" {{if checked "featured" 1 .Product.Featured}}checked{{end}}> Featured on the rail</label>
+        <button class="bag-btn" type="submit"><span>Save</span></button>
+    </form>
+</main>
+{{end}}
